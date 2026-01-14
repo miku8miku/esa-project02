@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Labyrinth - 3D Maze Game</title>
+    <meta name="description"
+        content="A classic 3D wooden labyrinth game. Tilt your device to guide the ball to the goal!">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/styles/main.css">
+    <style>
+        .instructions kbd {
+            background-color: #eee;
+            border-radius: 3px;
+            border: 1px solid #b4b4b4;
+            box-shadow: 0 1px 1px rgba(0,0,0,.2), 0 2px 0 0 rgba(255,255,255,.7) inset;
+            color: #333;
+            display: inline-block;
+            font-size: .85em;
+            font-weight: 700;
+            line-height: 1;
+            padding: 2px 4px;
+            white-space: nowrap;
+        }
+        
+        /* 调整层级结构 */
+        #game-container {
+            position: relative;
+        }
+        
+        /* 游戏 3D 画布 */
+        #game-canvas {
+            z-index: 10;
+        }
+        
+        /* 手势轨迹画布 */
+        #hand-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20; /* 在游戏之上 */
+            pointer-events: none;
+        }
+        
+        /* 摄像头视频 (作为背景或隐藏) */
+        #video-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1; /* 在最底层 */
+            opacity: 0.1; /* 稍微显示一点，方便定位手 */
+            transform: scaleX(-1); /* 镜像 */
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <!-- System Info Display -->
+        <div id="system-info" class="system-info">
+            <div class="info-item">
+                <span class="label">FPS:</span>
+                <span id="fps">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Status:</span>
+                <span id="camera-status">-</span>
+            </div>
+        </div>
+
+        <!-- Score/Time Display -->
+        <div id="score-display" class="score-display">
+            <!-- Hidden score label as we focus on time, but keeping structure -->
+            <div id="score-value" class="score-value" style="display:none">0</div>
+            <div class="score-label">TIME</div>
+            <div id="time-remaining" class="time-remaining">0.0s</div>
+        </div>
+
+        <!-- Game Canvas Container -->
+        <div id="game-container" class="game-container">
+            <video id="video-input" autoplay playsinline></video>
+            <canvas id="game-canvas"></canvas>
+            <canvas id="hand-canvas"></canvas>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="overlay-screen">
+            <div class="screen-content">
+                <h1 class="game-title">🌀 The Labyrinth 🌀</h1>
+                <p class="game-subtitle">Guide the steel ball to the green goal!</p>
+                <div id="start-button" class="start-button">
+                    <div class="button-text">START GAME</div>
+                </div>
+                <div class="instructions">
+                    <h3>How to Play</h3>
+                    <ul>
+                        <li><strong>Gesture Control:</strong> Move hand to tilt the board (Virtual Joystick)</li>
+                        <li><strong>Mobile:</strong> Tilt your device to control gravity</li>
+                        <li><strong>Desktop:</strong> Use <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd></li>
+                        <li>Avoid the black holes!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Screen -->
+        <div id="pause-screen" class="overlay-screen hidden">
+            <div class="screen-content">
+                <h2>⏸️ PAUSED</h2>
+                <p>Press SPACE to continue</p>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="overlay-screen hidden">
+            <div class="screen-content">
+                <h2>🎉 LEVEL COMPLETE!</h2>
+                <div class="final-score">
+                    <div id="final-score-value" class="score-value">0.0s</div>
+                </div>
+                <div id="restart-button" class="restart-button">
+                    <div class="button-text">PLAY AGAIN</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audio Control -->
+        <div id="audio-control" class="audio-control">
+            <button id="music-toggle" class="audio-button">🔊</button>
+        </div>
+    </div>
+
+    <script type="module" src="/src/index.js"></script>
+</body>
+
+</html>
